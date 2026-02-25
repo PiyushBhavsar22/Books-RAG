@@ -37,8 +37,8 @@ class Config:
     """Fast loading configuration."""
     
     # Paths
-    METADATA_PATH = str(PROJECT_ROOT / "data" / "C:/Users/user/Downloads/metadata.csv")
-    BOOKS_DIRECTORY = str(PROJECT_ROOT / "data" / "C:/Users/user/Downloads/books/books")
+    METADATA_PATH = str(PROJECT_ROOT / "data" / "E:/Project/Books-RAG/data/metadata.csv")
+    BOOKS_DIRECTORY = str(PROJECT_ROOT / "data" / "E:/Project/Books-RAG\data/books")
     INDEXES_DIRECTORY = str(PROJECT_ROOT / "E:/Project/Books-RAG/data/indexes")
     
     # FAST: Use sampling by default

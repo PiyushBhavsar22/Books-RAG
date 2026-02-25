@@ -11,6 +11,7 @@ from typing import Dict, List, Set, Tuple, Optional
 from dataclasses import dataclass
 import re
 import logging
+from collections import defaultdict
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -227,7 +228,6 @@ class StructuredSearch:
         for field, (matches, weight) in field_results.items():
             for doc_id in matches:
                 # Score = weight * (number of matched terms / total terms)
-                # This rewards documents that match more query terms
                 field_match_count = sum(
                     1 for token in tokens 
                     if doc_id in self.field_index.get(field, {}).get(token.lower(), set())
@@ -346,7 +346,3 @@ class StructuredSearch:
             results.append((doc_id, score, title))
         
         return results
-
-
-# Import required for defaultdict
-from collections import defaultdict

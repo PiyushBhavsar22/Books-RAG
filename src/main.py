@@ -14,7 +14,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # ============================================================================
 
 METADATA_PATH = "E:/Project/Books-RAG/data/metadata.csv"
-BOOKS_DIRECTORY = "E:/Project/Books-RAG/data/books"
+BOOKS_DIRECTORY = "E:/Project/Books-RAG/databooks"
 
 
 # ============================================================================

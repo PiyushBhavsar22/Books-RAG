@@ -11,6 +11,7 @@ import numpy as np
 from collections import defaultdict
 from typing import Dict, List, Tuple, Set, Optional
 from pathlib import Path
+from src.inverted_index import create_inverted_index
 import logging
 import math
 
@@ -50,58 +51,49 @@ class VectorSpaceModel:
             preprocessor) -> 'VectorSpaceModel':
         """
         Build the VSM index from documents.
-        
-        Args:
-            documents: Dictionary mapping doc_id to (title, text)
-            preprocessor: TextPreprocessor instance
-            
-        Returns:
-            Self for method chaining
         """
         logger.info("Building Vector Space Model index...")
-        
-        # Build inverted index first
+    
+    # Build inverted index first (only if not provided)
         if self.inverted_index is None:
             from src.inverted_index import create_inverted_index
             self.inverted_index = create_inverted_index(documents, preprocessor)
-        
-        # Get vocabulary
+    
+    # Get vocabulary
         self.vocabulary = sorted(self.inverted_index.vocabulary)
         self.vocabulary_dict = {term: idx for idx, term in enumerate(self.vocabulary)}
-        
-        # Get document IDs
+    
+    # Get document IDs
         self.doc_ids = sorted(documents.keys())
         num_docs = len(self.doc_ids)
         vocab_size = len(self.vocabulary)
-        
-        # Build document vectors using TF-IDF
+    
+    # Build document vectors using TF-IDF
         logger.info(f"Building TF-IDF vectors for {num_docs} documents, "
-                   f"vocabulary size: {vocab_size}")
-        
+               f"vocabulary size: {vocab_size}")
+    
         self.doc_vectors = np.zeros((num_docs, vocab_size), dtype=np.float32)
-        
+    
         for doc_idx, doc_id in enumerate(self.doc_ids):
-            # Get document length for normalization
-            doc_length = self.inverted_index.doc_lengths.get(doc_id, 1)
-            
-            # Build tf-idf vector for this document
+        # Build tf-idf vector for this document using inverted index
             for term, postings in self.inverted_index.index.items():
                 if doc_id in postings:
-                    tf = postings[doc_id]  # Term frequency
+                    tf = postings[doc_id]
                     idf = self.inverted_index.get_inverse_document_frequency(term)
-                    
-                    # TF-IDF weight (using log normalization)
+                
+                # TF-IDF weight
                     tf_idf = (1 + math.log(tf)) * idf if tf > 0 else 0
-                    
-                    # Store in matrix
+                
+                # Store in matrix
                     term_idx = self.vocabulary_dict[term]
                     self.doc_vectors[doc_idx, term_idx] = tf_idf
-        
-        # Compute document norms for cosine similarity
+    
+    # Compute document norms for cosine similarity
         self.doc_norms = np.linalg.norm(self.doc_vectors, axis=1, ord=2)
-        
+    
         logger.info("Vector Space Model index built successfully")
         return self
+
     
     def _vectorize_query(self, query: str, preprocessor) -> np.ndarray:
         """

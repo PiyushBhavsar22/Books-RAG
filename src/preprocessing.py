@@ -9,7 +9,28 @@ import nltk
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-from typing import List, Dict, Set
+from typing import List, Dict, Set, Tuple
+
+# Download required NLTK data (only if not already downloaded)
+try:
+    nltk.data.find('tokenizers/punkt')
+except LookupError:
+    nltk.download('punkt', quiet=True)
+
+try:
+    nltk.data.find('tokenizers/punkt_tab')
+except LookupError:
+    nltk.download('punkt_tab', quiet=True)
+
+try:
+    nltk.data.find('corpora/stopwords')
+except LookupError:
+    nltk.download('stopwords', quiet=True)
+
+try:
+    nltk.data.find('corpora/wordnet')
+except LookupError:
+    nltk.download('wordnet', quiet=True)
 
 
 class TextPreprocessor:
@@ -59,7 +80,7 @@ class TextPreprocessor:
 class IndexPreprocessorWrapper:
     """Wrapper for document preprocessing."""
     
-    def __init__(self, preprocessor):
+    def __init__(self, preprocessor: TextPreprocessor):
         self.preprocessor = preprocessor
     
     def preprocess_document(self, title: str, text: str) -> List[str]:
